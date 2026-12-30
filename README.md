@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://ihshamim.github.io/BDIslamTime/"><img src="dawn.svg" width="100%" alt="BD Islam Time — কুরআন, নামাজ ও জিকির"></a>
+<a href="https://ihshamim.github.io/BDIslamTime/"><img src="https://raw.githubusercontent.com/ihshamim/BDIslamTime/refs/heads/main/dawn.svg?v=3" width="100%" alt="BD Islam Time — কুরআন, নামাজ ও জিকির"></a>
 
 ### بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ
 
