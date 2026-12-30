@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow">
+<title>Layout review · BD Islam Time</title>
+<style>
+body{margin:0;background:#bad1c8;color:#15342c;font:14px system-ui}
+nav{display:flex;gap:13px;padding:8px;align-items:center}
+a{color:inherit} [aria-current]{font-weight:700}
+section{position:relative;height:910px}iframe{border:0;position:absolute;transform-origin:0 0;background:white;top:0}
+output{display:block;padding:6px;white-space:pre-wrap;font:13px monospace}
+</style>
+<nav><b>Layout review</b></nav><section></section><output>Loading…</output>
+<script>
+const paths=['index','prayer','quran','fasting','hadith','tasbih','calendar','names']
+const params=new URLSearchParams(location.search)
+const page=paths.includes(params.get('page'))?params.get('page'):'index'
+const width=[320,360,390,430].includes(+params.get('width'))?+params.get('width'):360
+for(const name of paths){
+ const link=document.createElement('a')
+ link.href='?page='+name+'&width='+width
+ link.textContent=name
+ if(page===name)link.setAttribute('aria-current','page')
+ document.querySelector('nav').append(link)
+}
+const boxes=[]
+function inspect(frame){
+ const d=frame.contentDocument
+ const issues=new Set()
+ const w=d.documentElement.clientWidth
+ const all=d.querySelectorAll('body *:not(script,style,svg,svg *)')
+ for(const el of all){
+  const b=el.getBoundingClientRect()
+  if(!b.width||!b.height||el.closest('[hidden],#toast,dialog:not([open])'))continue
+  const id=el.id||el.classList[0]||el.tagName
+  if((b.x < -1||b.right>w+1)&&el.matches('a,button,input,select,h1,h2,h3,p,article,section,nav,header,footer'))issues.add(id+' outside')
+  if(el.clientWidth>0&&el.scrollWidth>el.clientWidth+3&&el.matches('a,button,h1,h2,h3,p,article,.surface,.panel,.top'))issues.add(id+' clipped')
+ }
+ return [frame.title,d.documentElement.classList.contains('dark')?'dark':'light',d.documentElement.scrollWidth-w,d.querySelectorAll('#surah-grid button,#monthGrid button,#names-grid>div,#schedule a,#namaz-page-grid>div').length,...issues].join(' ')
+}
+async function build(i){
+ const f=document.createElement('iframe')
+ const dark=i%2===1,mobile=i<2
+ f.width=mobile?width:1440;f.height=mobile?840:1000
+ f.title=f.width+' '+(dark?'D':'L')
+ f.style.left=(mobile?(dark?339:0):678)+'px'
+ f.style.top=i===3?'456px':'0'
+ f.style.transform='scale('+(mobile?Math.min(334/width,.95):.45)+')'
+ const loaded=new Promise(resolve=>f.onload=resolve)
+ f.src=page+'.html?review='+encodeURIComponent(params.get('rev')||'1')
+ document.querySelector('section').append(f)
+ boxes.push(f)
+ await loaded
+ const d=f.contentDocument
+ d.documentElement.classList.toggle('dark',dark)
+ await d.fonts.ready
+}
+if(window===top)Promise.all([0,1,2,3].map(build)).then(()=>{
+ const report=()=>{document.querySelector('output').textContent=boxes.map(inspect).join('\n')}
+ report()
+ for(const ms of [900,2400,4800,9000])setTimeout(report,ms)
+})
+</script></html>
