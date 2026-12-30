@@ -6,9 +6,13 @@
 
 বাংলায় কুরআন পড়ুন, তিলাওয়াত শুনুন আর প্রতিদিনের সালাতের হিসাব রাখুন।
 
-[**Open website**](https://ihshamim.github.io/BD-Islam-Time/) ・ [**কুরআন**](https://ihshamim.github.io/BD-Islam-Time/#quran) ・ [**নামাজ**](https://ihshamim.github.io/BD-Islam-Time/#namaz) ・ [**তাসবিহ**](https://ihshamim.github.io/BD-Islam-Time/#tools)
+[**Open website**](https://ihshamim.github.io/BD-Islam-Time/) ・ [**কুরআন**](https://ihshamim.github.io/BD-Islam-Time/quran.html) ・ [**নামাজ**](https://ihshamim.github.io/BD-Islam-Time/prayer.html) ・ [**তাসবিহ**](https://ihshamim.github.io/BD-Islam-Time/tasbih.html)
 
 </div>
+
+## Explore
+
+[Home](https://ihshamim.github.io/BD-Islam-Time/index.html) ・ [Prayer times](https://ihshamim.github.io/BD-Islam-Time/prayer.html) ・ [Quran](https://ihshamim.github.io/BD-Islam-Time/quran.html) ・ [Fasting](https://ihshamim.github.io/BD-Islam-Time/fasting.html) ・ [Hadith](https://ihshamim.github.io/BD-Islam-Time/hadith.html) ・ [Tasbih](https://ihshamim.github.io/BD-Islam-Time/tasbih.html) ・ [Islamic calendar](https://ihshamim.github.io/BD-Islam-Time/calendar.html) ・ [99 names](https://ihshamim.github.io/BD-Islam-Time/names.html)
 
 ## ✦ Read at your pace
 
@@ -23,7 +27,7 @@ Search 114 surahs by name or number. Try **১৮**, **Kahf** or **الكهف**.
 
 ## ☾ Daily practice
 
-Expand the panel under the homepage banner to mark today's prayers, see the Qibla bearing and choose a calculation method and Asr convention. Check the selected location and device time zone. Compare calculated times and lunar dates with your local mosque.
+Mark today’s prayers and check the Qibla bearing on Home. Select the location or date to adjust prayer settings. Check the selected location and device time zone. Compare calculated times and lunar dates with your local mosque.
 
 Explore fasting times, the Hijri calendar, hadith, the names of Allah and the tasbih counter through the navigation menu.
 
@@ -39,7 +43,9 @@ Run `python3 -m http.server 8080` from the repository and open [localhost](http:
 
 | File | Responsibility |
 | --- | --- |
-| `index.html` | Dashboard, navigation, clock and API integrations |
+| `index.html` | Home dashboard |
+| `app.js` | Navigation, clock, prayer calculations and API integrations |
+| `design.css` | Responsive layout and themes |
 | `reader.js` | Quran library, audio, local progress and daily panel |
 | `reader.css` | Reader layout, themes and reduced motion |
 | `dawn.svg` | Animated crescent and mosque banner |

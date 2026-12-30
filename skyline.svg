@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 268">
+<defs>
+<linearGradient id="a" x2="0" y2="1"><stop stop-color="#84dbad" stop-opacity=".66"/><stop offset="1" stop-color="#074c47" stop-opacity=".2"/></linearGradient>
+<g id="minaret"><path d="M-7 0v-120l-6-10h7v-31l6-21 6 21v31h7l-6 10V0"/><path d="M-9-143H9M0-182v-10" stroke="#edcd81"/></g>
+<g id="dome"><path d="M-66 0v-60q-13-32 24-52Q-9-132 0-145q9 13 42 33 37 20 24 52V0"/><path d="M-66-60H66M0-143v-18" stroke="#f6d392" stroke-width="2"/></g>
+</defs>
+<circle cx="249" cy="157" r="108" stroke="#ffe2a2" stroke-opacity=".29" fill="none"/>
+<path d="M235 23a31 31 0 1 0 37 39 29 29 0 0 1-37-39" fill="#ffe2a2"/>
+<path fill="#ffefc2" d="m265 28 2 8 8 2-8 2-2 8-2-8-8-2 8-2zM170 66l1 5 5 1-5 1-1 5-1-5-5-1 5-1zM321 36l1 5 5 1-5 1-1 5-1-5-5-1 5-1z"/>
+<g fill="url(#a)"><use href="#minaret" x="135" y="260"/><use href="#minaret" x="352" y="245"/><use href="#dome" x="245" y="252"/></g>
+<g fill="#053e3d" opacity=".8"><use href="#dome" transform="translate(153 271) scale(.54)"/><use href="#dome" transform="translate(333 271) scale(.54)"/><use href="#minaret" transform="translate(86 276) scale(.64)"/><use href="#minaret" transform="translate(390 276) scale(.64)"/><path d="M0 268Q230 192 460 268Z"/></g>
+<path stroke="#ffe4a0" d="M235 230v-17q0-6 10-14 10 8 10 14v17M210 230v-17m70 0v17" fill="none" opacity=".65"/>
+</svg>

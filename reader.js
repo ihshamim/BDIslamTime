@@ -1,6 +1,6 @@
 const bnNames = 'ফাতিহা বাকারা আলে-ইমরান নিসা মায়িদা আনআম আরাফ আনফাল তাওবা ইউনুস হুদ ইউসুফ রাদ ইবরাহিম হিজর নাহল ইসরা কাহফ মারইয়াম ত্বহা আম্বিয়া হজ মুমিনুন নূর ফুরকান শুআরা নামল কাসাস আনকাবুত রূম লুকমান সাজদা আহযাব সাবা ফাতির ইয়াসিন সাফফাত সাদ যুমার গাফির ফুসসিলাত শূরা যুখরুফ দুখান জাসিয়া আহকাফ মুহাম্মদ ফাতহ হুজুরাত কাফ যারিয়াত তূর নাজম কামার রহমান ওয়াকিয়া হাদিদ মুজাদালা হাশর মুমতাহিনা সফ জুমুআ মুনাফিকুন তাগাবুন তালাক তাহরিম মুলক কলম হাক্কাহ মাআরিজ নূহ জিন মুযযাম্মিল মুদ্দাসসির কিয়ামাহ ইনসান মুরসালাত নাবা নাযিআত আবাসা তাকভীর ইনফিতার মুতাফফিফিন ইনশিকাক বুরুজ তারিক আলা গাশিয়াহ ফজর বালাদ শামস লাইল দুহা ইনশিরাহ তিন আলাক কদর বাইয়িনাহ যিলযাল আদিয়াত কারিয়াহ তাকাসুর আসর হুমাযাহ ফিল কুরাইশ মাউন কাউসার কাফিরুন নাসর লাহাব ইখলাস ফালাক নাস'.split(' ')
-const byId = id => document.getElementById(id)
-const tr = (b,e) => state.lang==='bn'?b:e
+
+
 const norm = s => String(s).normalize('NFD').toLowerCase().replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/[\u064b-\u065f\u0670\s'’-]/g,'')
 const dialog = byId('reader'), list = byId('verses'), sound = byId('recite')
 let marks = new Set(JSON.parse(localStorage.getItem('bd.marks')||'[]'))
@@ -67,6 +67,7 @@ function filterQuran(v){renderSurahList(v)}
 function savePosition(i){
  if(!rows[i])return
  current=i
+ history.replaceState(null,'','quran.html?surah='+chapter+'&verse='+(i+1))
  localStorage.setItem('bd.last',chapter+':'+(i+1))
  byId('progressRead').textContent=chapter+':'+(i+1)+' / '+rows.length
  byId('jumpVerse').value=i+1
@@ -89,13 +90,13 @@ function reciteVerse(i){
  sound.play().catch(e=>{if(e.name!=='AbortError')byId('progressRead').textContent=tr('অডিও পাওয়া যায়নি','Audio unavailable')})
 }
 sound.onended=()=>{if(rows[playing+1])reciteVerse(playing+1)}
-dialog.onclose=()=>{version++;observer?.disconnect();sound.pause();shortcuts()}
+dialog.onclose=()=>{history.replaceState(null,'','quran.html');version++;observer?.disconnect();sound.pause();shortcuts()}
 function paint(){
  observer?.disconnect()
  list.replaceChildren()
  const mode=byId('edition').value
  observer=new IntersectionObserver(entries=>{
-  for(const entry of entries)if(entry.isIntersecting)savePosition(+entry.target.dataset.i)
+  const visible=entries.find(e=>e.isIntersecting&&e.target.isConnected);if(visible)savePosition(+visible.target.dataset.i)
  },{root:list,rootMargin:'0px 0px -'+Math.max(0,list.clientHeight-50)+'px 0px'})
  rows.forEach((v,i)=>{
   const article=document.createElement('article'),key=chapter+':'+(i+1)
@@ -130,7 +131,7 @@ async function readChapter(n,verse=1){
  const request=++version
  observer?.disconnect();sound.pause();sound.removeAttribute('src');sound.load();playing=-1
  state.audio.pause()
- chapter=n;rows=[]
+ chapter=n;rows=[];history.replaceState(null,'','quran.html?surah='+n+'&verse='+verse)
  if(!dialog.open)dialog.showModal()
  list.textContent=tr('আয়াত লোড হচ্ছে…','Loading verses…')
  byId('progressRead').textContent='#'+n
@@ -165,24 +166,6 @@ byId('verseSearch').oninput=e=>{
  if(matches.length)focusVerse(matches[0])
 }
 shortcuts()
-function dailyPanel(){
- const rad=Math.PI/180,lat=state.lat*rad,d=(39.8262-state.lng)*rad
- const bearing=(Math.atan2(Math.sin(d),Math.cos(lat)*Math.tan(21.4225*rad)-Math.sin(lat)*Math.cos(d))/rad+360)%360
- byId('dailyTitle').textContent=tr('আজকের সালাত · কিবলা ','Today’s prayers · Qibla ')+bearing.toFixed(1)+tr('° উত্তর থেকে ঘড়ির দিকে','° clockwise from true north')
- const daily=byId('daily')
- daily.replaceChildren()
- const key='bd.day.'+new Date().toLocaleDateString('sv-SE')
- let mask=Number(localStorage.getItem(key))
- tr(['ফজর','যোহর','আসর','মাগরিব','ইশা'],['Fajr','Dhuhr','Asr','Maghrib','Isha']).forEach((name,i)=>{
-  const btn=document.createElement('button')
-  const paint=()=>{btn.textContent=(mask&(1<<i)?'✓ ':'○ ')+name;btn.setAttribute('aria-pressed',!!(mask&(1<<i)))}
-  btn.onclick=()=>{mask^=1<<i;localStorage.setItem(key,mask);paint()}
-  paint();daily.append(btn)
- })
-}
-for(const id of ['method','school']){
- const el=byId(id)
- el.value=localStorage.getItem('bd.'+id)||el.value
- el.onchange=()=>{localStorage.setItem('bd.'+id,el.value);updateAll()}
-}
-dailyPanel()
+
+const params=new URLSearchParams(location.search)
+if(params.has('surah'))readChapter(Number(params.get('surah')),Number(params.get('verse'))||1)
