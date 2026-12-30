@@ -69,11 +69,11 @@ document.documentElement.classList.toggle('dark',localStorage.app_theme==='dark'
  <div class="context"><button onclick="openBox('prefs')"><i aria-hidden="true" class="ph ph-map-pin"></i><span id="header-location-display"></span><i aria-hidden="true" class="ph ph-caret-down"></i></button>
  <button onclick="openBox('prefs')"><i aria-hidden="true" class="ph ph-calendar-blank"></i><span id="header-date-display"></span></button></div>
  <button hidden id="retry" onclick="updateAll()"><span data-en="Could not load times. Retry">সময়সূচি পাওয়া যায়নি। আবার চেষ্টা করুন</span></button><h1 class="title"><i aria-hidden="true" class="ph ph-calendar-blank"></i><span data-en="Islamic calendar">ইসলামিক ক্যালেন্ডার</span></h1>            <div id="content-events" class="animate-in fade-in duration-500 space-y-6 md:space-y-10">
-                <section class="glass-morphism rounded-[1.5rem] md:rounded-5xl p-6 md:p-10 border-l-4 md:border-l-8 border-emerald-500 premium-shadow max-w-4xl mx-auto">
-                    <h4 class="text-xl md:text-2xl font-black uppercase tracking-normal text-emerald-600 dark:text-emerald-500 mb-8 md:mb-10 flex items-center justify-center gap-3 text-center w-full">
-                        <i class="ph-fill ph-calendar-check text-2xl md:text-3xl"></i> ইসলামিক ইভেন্টস
-                    </h4>
-                    <div id="events-list" class="space-y-4 md:space-y-6">
+                <section class="surface">
+<div class="cap"><button aria-label="Previous month" onclick="changeMonth(-1)">‹</button><h2 id="monthName"></h2><button aria-label="Next month" onclick="changeMonth(1)">›</button></div>
+<div id="monthGrid"></div><p id="chosen"></p>
+<p data-en="Small numbers indicate Hijri days. Local moon sightings may differ.">ছোট সংখ্যায় হিজরি তারিখ। স্থানীয় চাঁদ দেখার ওপর তারিখ বদলাতে পারে।</p>
+<h2 class="more" data-en="Upcoming events">আগামী দিনের ইভেন্ট</h2><div id="events-list" class="space-y-4 md:space-y-6">
                         <div class="flex justify-center py-10"><i class="ph ph-spinner animate-spin text-4xl text-emerald-500"></i></div>
                     </div>
                 </section>

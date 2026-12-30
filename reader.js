@@ -4,7 +4,7 @@ const bnNames = 'ফাতিহা বাকারা আলে-ইমরান
 const norm = s => String(s).normalize('NFD').toLowerCase().replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/[\u064b-\u065f\u0670\s'’-]/g,'')
 const dialog = byId('reader'), list = byId('verses'), sound = byId('recite')
 let marks = new Set(JSON.parse(localStorage.getItem('bd.marks')||'[]'))
-let chapter, rows=[], current, version=0, observer
+let chapter, rows=[], current, version=0, manual=false
 function shortcuts(){
  for(const bar of document.querySelectorAll('.shortcuts')){
   bar.replaceChildren()
@@ -77,9 +77,18 @@ function focusVerse(i){
  if(!a||!rows[i])return
  list.querySelector('.active')?.classList.remove('active')
  a.classList.add('active')
- a.scrollIntoView({block:'start'})
+ manual=false
+ list.scrollTop+=a.getBoundingClientRect().top-list.getBoundingClientRect().top
  savePosition(i)
 }
+for(const event of ['wheel','touchmove','pointerdown','keydown'])list.addEventListener(event,()=>{manual=true},{passive:true})
+list.tabIndex=0
+list.addEventListener('scroll',()=>{
+ if(!manual||!rows.length||!dialog.open)return
+ const bounds=list.getBoundingClientRect()
+ const first=document.elementFromPoint(bounds.left+bounds.width/2,bounds.top+28)?.closest('article')
+ if(first&&+first.dataset.i!==current)savePosition(+first.dataset.i)
+},{passive:true})
 let playing=-1
 function reciteVerse(i){
  if(!rows[i])return
@@ -90,14 +99,11 @@ function reciteVerse(i){
  sound.play().catch(e=>{if(e.name!=='AbortError')byId('progressRead').textContent=tr('অডিও পাওয়া যায়নি','Audio unavailable')})
 }
 sound.onended=()=>{if(rows[playing+1])reciteVerse(playing+1)}
-dialog.onclose=()=>{history.replaceState(null,'','quran.html');version++;observer?.disconnect();sound.pause();shortcuts()}
+dialog.onclose=()=>{history.replaceState(null,'','quran.html');version++;sound.pause();shortcuts()}
 function paint(){
- observer?.disconnect()
+
  list.replaceChildren()
  const mode=byId('edition').value
- observer=new IntersectionObserver(entries=>{
-  const visible=entries.find(e=>e.isIntersecting&&e.target.isConnected);if(visible)savePosition(+visible.target.dataset.i)
- },{root:list,rootMargin:'0px 0px -'+Math.max(0,list.clientHeight-50)+'px 0px'})
  rows.forEach((v,i)=>{
   const article=document.createElement('article'),key=chapter+':'+(i+1)
   article.dataset.i=i
@@ -123,15 +129,15 @@ function paint(){
    if(lang==='ar')p.dir='rtl'
    article.append(p)
   }
-  list.append(article);observer.observe(article)
+  list.append(article)
  })
 }
 async function readChapter(n,verse=1){
  if(!Number.isInteger(n)||n<1||n>114)return
  const request=++version
- observer?.disconnect();sound.pause();sound.removeAttribute('src');sound.load();playing=-1
+ sound.pause();sound.removeAttribute('src');sound.load();playing=-1
  state.audio.pause()
- chapter=n;rows=[];history.replaceState(null,'','quran.html?surah='+n+'&verse='+verse)
+ chapter=n;manual=false;rows=[];history.replaceState(null,'','quran.html?surah='+n+'&verse='+verse)
  if(!dialog.open)dialog.showModal()
  list.textContent=tr('আয়াত লোড হচ্ছে…','Loading verses…')
  byId('progressRead').textContent='#'+n
@@ -149,7 +155,9 @@ async function readChapter(n,verse=1){
    return {number:a.number,ar:a.text,bn:bn[i].text,en:en[i].text}
   })
   rows.forEach((_,i)=>byId('jumpVerse').add(new Option(tr('আয়াত ','Verse ')+(i+1),i+1)))
-  paint();focusVerse(rows[verse-1]?verse-1:0)
+  const index=rows[verse-1]?verse-1:0
+  paint();focusVerse(index)
+  document.fonts.ready.then(()=>{if(request===version&&!manual&&current===index)focusVerse(index)})
  }catch{
   if(request!==version)return
   list.innerHTML='<button>↻ '+tr('আয়াত লোড হয়নি। আবার চেষ্টা করুন','Could not load verses. Retry')+'</button>'

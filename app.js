@@ -402,6 +402,7 @@ async function updateAll() {
  updateHero()
  dailyPanel()
  updateDatesDisplay(null)
+ loadEvents()
 
             const date = state.selectedDate.split('-').reverse().join('-');
             const url = `https://api.aladhan.com/v1/timings/${date}?latitude=${state.lat}&longitude=${state.lng}&method=${localStorage.getItem("bd.method")||2}&school=${localStorage.getItem("bd.school")||0}`;
@@ -425,68 +426,92 @@ async function updateAll() {
                 // Manual sync call to immediately reflect updates instead of waiting for timer tick
                 syncCountdowns(new Date());
 
-                loadEvents(); 
+ 
             } catch(e) { console.error(e); if(token===timingRequest)byId('retry').hidden=false; }
         }
 
-        async function loadEvents() {
-            const listEl = document.getElementById('events-list');
-            if(!listEl) return;
-            try {
-                const year = new Date(state.selectedDate).getFullYear();
-                const res = await fetch(`https://api.aladhan.com/v1/calendar/${year}?latitude=${state.lat}&longitude=${state.lng}&method=${localStorage.getItem("bd.method")||2}&school=${localStorage.getItem("bd.school")||0}`);
-                const data = await res.json();
-                
-                let upcomingEvents = [];
-                const now = new Date(state.selectedDate+'T00:00:00');
-                now.setHours(0,0,0,0);
-
-                Object.values(data.data).forEach(monthArr => {
-                    monthArr.forEach(day => {
-                        if(day.date.hijri.holidays && day.date.hijri.holidays.length > 0) {
-                            const parts = day.date.gregorian.date.split('-');
-                            const evDate = new Date(`${parts[2]}-${parts[1]}-${parts[0]}`);
-                            if(evDate >= now) {
-                                upcomingEvents.push({
-                                    name: day.date.hijri.holidays.join(', '),
-                                    dateStr: day.date.gregorian.date,
-                                    hijriMonth: day.date.hijri.month.en,
-                                    hijriDay: day.date.hijri.day,
-                                    dateObj: evDate
-                                });
-                            }
-                        }
-                    });
-                });
-
-                upcomingEvents.sort((a,b) => a.dateObj - b.dateObj);
-                upcomingEvents = upcomingEvents.filter((value, index, self) =>
-                    index === self.findIndex((t) => (t.dateStr === value.dateStr))
-                ).slice(0, 5);
-
-                if(upcomingEvents.length === 0) {
-                    listEl.innerHTML = `<p class="text-center font-bold text-slate-500 tracking-normal">${state.lang === 'bn' ? 'কোনো আসন্ন ইভেন্ট পাওয়া যায়নি' : 'No upcoming events found'}</p>`;
-                    return;
-                }
-
-                listEl.innerHTML = upcomingEvents.map(ev => `
-                    <div class="flex items-center gap-4 md:gap-6 p-4 md:p-6 hover:bg-slate-100 dark:hover:bg-white/5 rounded-2xl md:rounded-3xl transition-all border border-slate-200 dark:border-white/10 shadow-sm">
-                        <div class="w-14 h-14 md:w-20 md:h-20 bg-emerald-500/10 text-emerald-600 rounded-xl md:rounded-[1.5rem] flex items-center justify-center font-black bn-number text-xl md:text-3xl shrink-0">
-                            ${state.lang === 'bn' ? toBn(ev.hijriDay) : ev.hijriDay}
-                        </div>
-                        <div>
-                            <h5 class="font-black text-base md:text-xl text-slate-800 dark:text-slate-200 mb-1 tracking-normal">${ev.name}</h5>
-                            <p class="text-xs md:text-sm opacity-70 font-bold uppercase tracking-normal text-slate-500">${ev.hijriMonth} • ${ev.dateStr}</p>
-                        </div>
-                    </div>
-                `).join('');
-
-            } catch(e) {
-                console.error("Events API Error:", e);
-                listEl.innerHTML = `<p class="text-center font-bold text-red-500 tracking-normal">${state.lang === 'bn' ? 'ডেটা লোড করতে সমস্যা হয়েছে' : 'Failed to load events data'}</p>`;
-            }
-        }
-
+const calendarCache=new Map()
+let calendarVersion=0
+function yearData(year){
+ const key=[year,state.lat,state.lng,localStorage['bd.method'],localStorage['bd.school']].join('/')
+ if(!calendarCache.has(key)){
+  const req=fetch(`https://api.aladhan.com/v1/calendar/${year}?latitude=${state.lat}&longitude=${state.lng}&method=${localStorage['bd.method']||2}&school=${localStorage['bd.school']||0}`)
+   .then(r=>r.json()).then(result=>{
+    if(result.code!==200)throw Error()
+    return Object.values(result.data).flat()
+   }).catch(e=>{calendarCache.delete(key);throw e})
+  calendarCache.set(key,req)
+ }
+ return calendarCache.get(key)
+}
+function changeMonth(step){
+ const d=new Date(state.selectedDate+'T12:00:00')
+ d.setDate(1)
+ d.setMonth(d.getMonth()+step)
+ handleDateChange(d.toLocaleDateString('sv-SE'))
+}
+async function loadEvents(){
+ const grid=byId('monthGrid'), events=byId('events-list')
+ if(!grid)return
+ const request=++calendarVersion
+ const selected=state.selectedDate
+ const [year,month]=selected.split('-').map(Number)
+ const date=new Date(year,month-1,1)
+ const locale=tr('bn-BD','en-GB')
+ byId('monthName').textContent=date.toLocaleDateString(locale,{month:'long',year:'numeric'})
+ byId('chosen').textContent=getBanglaDateStr(new Date(selected+'T12:00:00'))
+ grid.replaceChildren()
+ events.textContent=tr('লোড হচ্ছে…','Loading…')
+ try{
+  const days=await yearData(year)
+  if(request!==calendarVersion)return
+  for(const name of tr(['রবি','সোম','মঙ্গল','বুধ','বৃহঃ','শুক্র','শনি'],['Sun','Mon','Tue','Wed','Thu','Fri','Sat'])){
+   const b=document.createElement('b');b.textContent=name;grid.append(b)
+  }
+  const key=d=>d.date.gregorian.date.split('-').reverse().join('-')
+  const hijri=d=>[tr(toBn(d.date.hijri.day),d.date.hijri.day),d.date.hijri.month.en,d.date.hijri.year].join(' ')
+  for(const day of days.filter(d=>+d.date.gregorian.month.number===month)){
+   const id=key(day), h=day.date.hijri
+   const button=document.createElement('button')
+   if(+day.date.gregorian.day===1)button.style.gridColumnStart=date.getDay()+1
+   button.textContent=tr(toBn(+day.date.gregorian.day),+day.date.gregorian.day)
+   const small=document.createElement('small')
+   small.textContent=tr(toBn(+h.day),+h.day)
+   button.append(small)
+   button.title=hijri(day)
+   if(h.holidays.length)button.classList.add('occasion')
+   if(id===selected){
+    button.setAttribute('aria-current','date')
+    byId('chosen').textContent+=' · '+hijri(day)
+   }
+   button.onclick=()=>handleDateChange(id)
+   grid.append(button)
+  }
+  const upcoming=all=>all.filter(d=>key(d)>=selected&&d.date.hijri.holidays.length)
+  let upcomingDays=upcoming(days)
+  if(upcomingDays.length<5)upcomingDays.push(...upcoming(await yearData(year+1)))
+  if(request!==calendarVersion)return
+  events.replaceChildren()
+  for(const day of upcomingDays.slice(0,5)){
+   const item=document.createElement('button')
+   item.className='eventRow'
+   item.textContent=day.date.hijri.holidays.join(' · ')
+   const when=document.createElement('small')
+   when.textContent=day.date.gregorian.date+' · '+hijri(day)
+   item.append(when)
+   item.onclick=()=>handleDateChange(key(day))
+   events.append(item)
+  }
+  if(!upcomingDays.length)events.textContent=tr('ইভেন্ট পাওয়া যায়নি','No events')
+ }catch{
+  if(request!==calendarVersion)return
+  events.replaceChildren()
+  const retry=document.createElement('button')
+  retry.textContent=tr('আবার চেষ্টা করুন','Retry')
+  retry.onclick=loadEvents
+  events.append(retry)
+ }
+}
         async function loadAsmaulHusna() {
             const grid = document.getElementById('names-grid');
             if(!grid || state.namesLoaded) return;
