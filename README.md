@@ -1,4 +1,6 @@
 <div align="center">
+<img src="logo.png" alt="BD Islam Time" width="84" height="84">
+
 
 ![BD Islam Time • Quran, Salah and Dhikr](dawn.svg)
 
@@ -6,13 +8,13 @@
 
 বাংলায় কুরআন পড়ুন, তিলাওয়াত শুনুন আর প্রতিদিনের সালাতের হিসাব রাখুন।
 
-[**Open website**](https://ihshamim.github.io/BD-Islam-Time/) ・ [**কুরআন**](https://ihshamim.github.io/BD-Islam-Time/quran.html) ・ [**নামাজ**](https://ihshamim.github.io/BD-Islam-Time/prayer.html) ・ [**তাসবিহ**](https://ihshamim.github.io/BD-Islam-Time/tasbih.html)
+[**Open website**](https://ihshamim.github.io/BDIslamTime/) ・ [**কুরআন**](https://ihshamim.github.io/BDIslamTime/quran.html) ・ [**নামাজ**](https://ihshamim.github.io/BDIslamTime/prayer.html) ・ [**তাসবিহ**](https://ihshamim.github.io/BDIslamTime/tasbih.html)
 
 </div>
 
 ## Explore
 
-[Home](https://ihshamim.github.io/BD-Islam-Time/index.html) ・ [Prayer times](https://ihshamim.github.io/BD-Islam-Time/prayer.html) ・ [Quran](https://ihshamim.github.io/BD-Islam-Time/quran.html) ・ [Fasting](https://ihshamim.github.io/BD-Islam-Time/fasting.html) ・ [Hadith](https://ihshamim.github.io/BD-Islam-Time/hadith.html) ・ [Tasbih](https://ihshamim.github.io/BD-Islam-Time/tasbih.html) ・ [Islamic calendar](https://ihshamim.github.io/BD-Islam-Time/calendar.html) ・ [99 names](https://ihshamim.github.io/BD-Islam-Time/names.html)
+[Home](https://ihshamim.github.io/BDIslamTime/index.html) ・ [Prayer times](https://ihshamim.github.io/BDIslamTime/prayer.html) ・ [Quran](https://ihshamim.github.io/BDIslamTime/quran.html) ・ [Fasting](https://ihshamim.github.io/BDIslamTime/fasting.html) ・ [Hadith](https://ihshamim.github.io/BDIslamTime/hadith.html) ・ [Tasbih](https://ihshamim.github.io/BDIslamTime/tasbih.html) ・ [Islamic calendar](https://ihshamim.github.io/BDIslamTime/calendar.html) ・ [99 names](https://ihshamim.github.io/BDIslamTime/names.html)
 
 ## ✦ Read at your pace
 

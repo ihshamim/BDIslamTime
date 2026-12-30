@@ -1,0 +1,22 @@
+{
+  "name": "BD Islam Time",
+  "short_name": "BD Islam Time",
+  "lang": "bn",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "theme_color": "#044840",
+  "background_color": "#f4f6f1",
+  "icons": [
+    {
+      "src": "logo.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    },
+    {
+      "src": "icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    }
+  ]
+}
