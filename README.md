@@ -1,59 +1,93 @@
 <div align="center">
-<img src="logo.png" alt="BD Islam Time" width="84" height="84">
 
+<a href="https://ihshamim.github.io/BDIslamTime/"><img src="dawn.svg" width="100%" alt="BD Islam Time — কুরআন, নামাজ ও জিকির"></a>
 
-![BD Islam Time • Quran, Salah and Dhikr](dawn.svg)
+### بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ
 
-**بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ**
+**আপনার এলাকার নামাজের সময় দেখুন, অনুবাদসহ কুরআন পড়ুন আর তিলাওয়াত শুনুন।**
 
-বাংলায় কুরআন পড়ুন, তিলাওয়াত শুনুন আর প্রতিদিনের সালাতের হিসাব রাখুন।
+[**ওয়েবসাইট খুলুন ↗**](https://ihshamim.github.io/BDIslamTime/)　 ·　 [**আল-কুরআন**](https://ihshamim.github.io/BDIslamTime/quran.html)　 ·　 [**আজকের সময়সূচি**](https://ihshamim.github.io/BDIslamTime/prayer.html)
 
-[**Open website**](https://ihshamim.github.io/BDIslamTime/) ・ [**কুরআন**](https://ihshamim.github.io/BDIslamTime/quran.html) ・ [**নামাজ**](https://ihshamim.github.io/BDIslamTime/prayer.html) ・ [**তাসবিহ**](https://ihshamim.github.io/BDIslamTime/tasbih.html)
+বাংলা ও English　 ·　 ১১৪টি সূরা　 ·　 Light ও Dark থিম
 
 </div>
 
-## Explore
+## কোন সেবা খুঁজছেন?
 
-[Home](https://ihshamim.github.io/BDIslamTime/index.html) ・ [Prayer times](https://ihshamim.github.io/BDIslamTime/prayer.html) ・ [Quran](https://ihshamim.github.io/BDIslamTime/quran.html) ・ [Fasting](https://ihshamim.github.io/BDIslamTime/fasting.html) ・ [Hadith](https://ihshamim.github.io/BDIslamTime/hadith.html) ・ [Tasbih](https://ihshamim.github.io/BDIslamTime/tasbih.html) ・ [Islamic calendar](https://ihshamim.github.io/BDIslamTime/calendar.html) ・ [99 names](https://ihshamim.github.io/BDIslamTime/names.html)
+| পেজ | কী করতে পারবেন |
+| :--- | :--- |
+| [হোম](https://ihshamim.github.io/BDIslamTime/) | পরবর্তী ওয়াক্তের কাউন্টডাউন দেখুন, কিবলার দিক জানুন ও দিনের পাঁচ ওয়াক্তের হিসাব রাখুন। |
+| [নামাজের সময়](https://ihshamim.github.io/BDIslamTime/prayer.html) | শহর ও তারিখ বেছে পাঁচ ওয়াক্তের সময় এবং সূর্যোদয় দেখুন। |
+| [আল-কুরআন](https://ihshamim.github.io/BDIslamTime/quran.html) | আরবির সঙ্গে বাংলা বা ইংরেজি অনুবাদ পড়ুন। আয়াত খুঁজুন, শুনুন ও বুকমার্ক করুন। |
+| [রোজা](https://ihshamim.github.io/BDIslamTime/fasting.html) | সেহরির শেষ সময়, ইফতার ও রোজার মোট সময়কাল দেখুন। |
+| [হাদিস](https://ihshamim.github.io/BDIslamTime/hadith.html) | সহিহ বুখারি থেকে আরবি হাদিস, অনুবাদ ও হাদিস নম্বর পড়ুন। |
+| [তাসবিহ](https://ihshamim.github.io/BDIslamTime/tasbih.html) | জিকির গুনুন। আবার খুললে একই ব্রাউজারে আগের গণনা থেকে শুরু করুন। |
+| [ইসলামিক ক্যালেন্ডার](https://ihshamim.github.io/BDIslamTime/calendar.html) | মাস বদলে হিজরি তারিখ দেখুন। নির্দিষ্ট দিন বেছে বাংলা তারিখ ও আসন্ন ইসলামি দিবস জানুন। |
+| [আল্লাহর ৯৯ নাম](https://ihshamim.github.io/BDIslamTime/names.html) | আরবি নাম, ইংরেজি হরফে উচ্চারণ ও ইংরেজি অর্থ খুঁজুন। |
 
-## ✦ Read at your pace
+## কুরআন পাঠ ও তিলাওয়াত
 
-Search 114 surahs by name or number. Try **১৮**, **Kahf** or **الكهف**. Open a chapter and choose a verse from the top bar.
+[সূরা আল-ফাতিহা খুলুন](https://ihshamim.github.io/BDIslamTime/quran.html?surah=1&verse=1) অথবা [সূরা আল-কাহফের প্রথম আয়াত থেকে শুরু করুন](https://ihshamim.github.io/BDIslamTime/quran.html?surah=18&verse=1)।
 
-| In the reader | What you can do |
+1. **সূরা খুঁজুন।** সার্চ বক্সে `১৮`, `কাহফ` বা `Kahf` লিখুন। সূরা খুলে ওপরের তালিকা থেকে আয়াত বেছে নিন।
+2. **পড়ার ধরন বদলান।** ‘অনুবাদ · অনুসন্ধান · অডিও’ খুলে আরবি লেখার আকার ও অনুবাদের ভাষা ঠিক করুন। চাইলে বাংলা ও ইংরেজি একসঙ্গে দেখুন।
+3. **শুনুন ও অনুশীলন করুন।** আয়াতের পাশে ▶ চাপুন। মিশারি আল-আফাসি বা আবদুল বাসিতের তিলাওয়াত বেছে গতি বদলান। একই আয়াত আবার শুনতে Repeat চালু করুন।
+4. **পরে ফিরে আসুন।** একাধিক আয়াত বুকমার্ক করা যায়। হোমের ‘শেষ পাঠ’ থেকে সর্বশেষ পড়া আয়াতে ফিরুন। নির্দিষ্ট আয়াতের লিংক দিতে রিডার খোলা অবস্থায় ব্রাউজারের ঠিকানা কপি করুন।
+
+## সময় ও অবস্থান
+
+প্রথমবার ঢাকার সময়সূচি দেখানো হয়। ওপরে শহর বা তারিখ চাপলে সেটিংস খুলবে। শহরের নাম লিখুন অথবা অবস্থান ব্যবহারের অনুমতি দিন। এখানেই নামাজের সময় গণনার পদ্ধতি ও আসরের জন্য Standard বা Hanafi বেছে নিতে পারবেন।
+
+> স্থানীয় মসজিদের সময়সূচির সঙ্গে হিসাব করা সময় মিলিয়ে নিন। চাঁদ দেখার ভিত্তিতে স্থানীয় হিজরি তারিখ ভিন্ন হতে পারে।
+
+## তথ্যসূত্র ও গোপনীয়তা
+
+| সেবা | ব্যবহার |
 | --- | --- |
-| Translation | Read Arabic alone or pair it with Bengali, English or both |
-| Listening | Start at any verse, switch reciters, adjust speed or repeat one verse |
-| Study | Search within a chapter, resize Arabic text and copy a verse with its reference |
-| Return | Save multiple verses or resume from the last visible passage |
+| [AlQuran Cloud](https://alquran.cloud/) ও [Islamic Network](https://islamic.network/) | আরবি কুরআন, অনুবাদ ও তিলাওয়াত |
+| [AlAdhan](https://aladhan.com/) | অবস্থানের স্থানাঙ্ক অনুযায়ী নামাজের সময়, হিজরি ক্যালেন্ডার ও আসমাউল হুসনার তথ্য |
+| [Hadith API](https://github.com/fawazahmed0/hadith-api) | সহিহ বুখারির আরবি পাঠ ও অনুবাদ |
+| [OpenStreetMap Nominatim](https://nominatim.openstreetmap.org/) | শহর থেকে স্থানাঙ্ক অথবা স্থানাঙ্ক থেকে এলাকার নাম খোঁজা |
 
-## ☾ Daily practice
+বুকমার্ক, শেষ পাঠ, সালাতের হিসাব, তাসবিহ ও পছন্দের সেটিংস ব্রাউজারে থাকে। সাইটের ডেটা মুছে দিলে এগুলোও মুছে যায়। সময়সূচি, অনুবাদ ও অডিও লোড করতে ইন্টারনেট প্রয়োজন।
 
-Mark today’s prayers and check the Qibla bearing on Home. Select the location or date to adjust prayer settings. Check the selected location and device time zone. Compare calculated times and lunar dates with your local mosque.
+<details>
+<summary><strong>ডেভেলপারদের জন্য · লোকাল সেটআপ ও ফাইলের পরিচয়</strong></summary>
 
-Explore fasting times, the Hijri calendar, hadith, the names of Allah and the tasbih counter through the navigation menu.
+### লোকাল সেটআপ
 
-## Sources and privacy
+```bash
+git clone https://github.com/ihshamim/BDIslamTime.git
+cd BDIslamTime
+python3 -m http.server 8080
+```
 
-- [AlQuran Cloud](https://alquran.cloud/) provides Arabic text and translations. Recitation streams from Islamic Network.
-- [AlAdhan](https://aladhan.com/) receives coordinates for prayer calculations. The default location is Dhaka. GPS is optional.
-- Bookmarks, reading position, prayer checks and preferences stay in browser storage. Clearing site data removes them. Online content, fonts and styles require a connection.
+ব্রাউজারে [localhost:8080](http://localhost:8080/) খুলুন। GitHub Pages সরাসরি `main` ব্রাঞ্চের মূল ফোল্ডার থেকে সাইট প্রকাশ করে।
 
-## Development
-
-Run `python3 -m http.server 8080` from the repository and open [localhost](http://localhost:8080/). GitHub Pages serves the root of `main` directly.
-
-| File | Responsibility |
+| ফাইল | কাজ |
 | --- | --- |
-| `index.html` | Home dashboard |
-| `app.js` | Navigation, clock, prayer calculations and API integrations |
-| `design.css` | Responsive layout and themes |
-| `reader.js` | Quran library, audio, local progress and daily panel |
-| `reader.css` | Reader layout, themes and reduced motion |
-| `dawn.svg` | Animated crescent and mosque banner |
+| [app.js](app.js) ও [design.css](design.css) | সময়সূচি, ক্যালেন্ডার, সেটিংস, ভাষা ও সব পেজের লেআউট |
+| [reader.js](reader.js) ও [reader.css](reader.css) | কুরআন রিডার, অডিও, আয়াতের লিংক ও বুকমার্ক |
+| [logo.png](logo.png) ও [dawn.svg](dawn.svg) | মূল লোগো ও README ব্যানার |
+| [site.webmanifest](site.webmanifest) ও [sitemap.xml](sitemap.xml) | অ্যাপের পরিচিতি, আইকন ও আটটি পেজের মূল ঠিকানা |
+| [responsive.html](https://ihshamim.github.io/BDIslamTime/responsive.html) | মোবাইল ও ডেস্কটপে দুই থিমের লেআউট পাশাপাশি পরীক্ষা |
+
+### লিংক প্রিভিউ
+
+প্রতিটি পেজে নিজস্ব বাংলা শিরোনাম, বিবরণ, canonical URL, JSON-LD, Open Graph ও X Card আছে। শেয়ারের জন্য আটটি `share-*.jpg` ছবির মাপ ১২০০ × ৬৩০ পিক্সেল। নির্দিষ্ট আয়াতের লিংকেও কুরআন পেজের প্রিভিউ ব্যবহৃত হয়।
+
+[হোমের প্রিভিউ](share-home.jpg) · [কুরআনের প্রিভিউ](share-quran.jpg) · [নামাজের প্রিভিউ](share-prayer.jpg)
+
+</details>
+
+---
 
 <div align="center">
 
-✦ &nbsp; Designed and developed by [IH Shamim](https://github.com/ihshamim) &nbsp; ✦
+[<img src="logo.png" alt="BD Islam Time" width="54" height="54">](https://ihshamim.github.io/BDIslamTime/)
+
+ডিজাইন ও ডেভেলপমেন্ট · [**IH Shamim**](https://github.com/ihshamim)
+
+[ওয়েবসাইট](https://ihshamim.github.io/BDIslamTime/)　 ✦　 [সমস্যা জানান](https://github.com/ihshamim/BDIslamTime/issues)
 
 </div>
