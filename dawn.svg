@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 250">
+<defs>
+<linearGradient id="d" x2="1" y2=".4"><stop stop-color="#052d32"/><stop offset="1" stop-color="#087362"/></linearGradient>
+<pattern id="tile" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M0 32 32 0 64 32 32 64Z M9 9H55V55H9Z" stroke="#ffe0a0" fill="none" opacity=".1"/></pattern>
+<g id="tower" fill="#042e31"><path d="M-8 0V-106L-13-115H-7V-140L0-162 7-140V-115H13L8-106V0Z"/></g>
+</defs>
+<rect width="1100" height="250" fill="url(#d)"/><rect width="1100" height="250" fill="url(#tile)"/>
+<path fill="#ffdf96" d="M152 46a53 53 0 1 0 46 78A47 47 0 0 1 152 46"/>
+<g fill="#ffe8ab"><path d="m186 63 4 13 13 4-13 4-4 13-4-13-13-4 13-4zM75 35l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><animate attributeName="opacity" values=".5;1;.5" dur="5s" repeatCount="indefinite"/></g>
+<use href="#tower" x="822" y="246"/><use href="#tower" x="1042" y="228"/>
+<path fill="#042e31" d="M0 215Q130 165 315 220T862 198V168Q841 122 913 91L932 62 951 91Q1023 122 1002 168V195L1100 175V250H0Z"/>
+<path stroke="#efca84" stroke-width="3" d="M859 170H1005M932 70V48M265 60H720" stroke-dasharray="470" ><animate attributeName="stroke-dashoffset" values="470;0" dur="2s" fill="freeze"/></path>
+<text x="265" y="140" fill="#fff9e9" font-family="Georgia,serif" font-size="66">BD Islam Time</text>
+<text x="270" y="183" fill="#ffdf96" font-family="sans-serif" letter-spacing="4" font-size="17">QURAN  ✦  SALAH  ✦  DHIKR</text></svg>

@@ -1,0 +1,24 @@
+.meh, #reader{--paper:#fffcf4;--ink:#123937;--accent:#08685b;color:var(--ink);background:var(--paper);border:1px solid #b2955350;border-radius:24px;overflow:hidden;box-shadow:0 15px 55px #002f3214}
+.dark :is(.meh,#reader){--paper:#082729;--ink:#edf8ed;--accent:#8ce5ca;color-scheme:dark}
+.meh img{width:100%}
+.ribbon{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;padding:14px}
+:is(.meh,#reader) :is(button,input,select){border:1px solid #929e9659;border-radius:12px;padding:8px 12px;min-height:42px;font-size:15px;background:var(--paper);color:var(--accent);max-width:100%;transition:background .2s}
+:is(.meh,#reader) button:is(:hover,[aria-pressed=true],.primary){background:#086858;color:white}
+#reader{margin:auto;width:min(860px,96vw);height:94dvh;max-height:96dvh}
+#reader[open]{display:flex;flex-direction:column;animation:reveal .32s ease-out}
+#reader::backdrop{background:#001b21bb;backdrop-filter:blur(6px)}
+body:has(#reader[open]){overflow:hidden}
+#verses{overflow:auto;flex:1;padding:0 clamp(16px,4vw,48px) 60px;overscroll-behavior:contain}
+#verses article{border-top:1px solid #b2955350;padding:22px 0;line-height:1.9;font-size:18px}
+#verses article.active{border-top:3px solid #d1a656;background:#26a88b0d}
+#verses [dir=rtl]{font:var(--size,32px)/2.2 Amiri,serif;text-align:right;margin:12px 0;letter-spacing:normal}
+#reader audio{width:min(100%,380px);height:38px}
+#reader .ribbon{padding:8px;gap:6px}
+#reader summary{cursor:pointer;text-align:center;color:var(--accent);padding:7px}
+#reader details{max-height:32dvh;overflow:auto}
+#surah-grid button{text-align:left;min-width:0}
+#surah-grid button:hover{border-color:#bd964b}
+#surah-grid button:focus-visible{outline:3px solid #d5ae55}
+@keyframes reveal{from{opacity:0;transform:translateY(10px)}}
+@media(max-width:580px){#reader{width:100%;max-width:100%;height:100dvh;max-height:100dvh;border-radius:0}#reader button{padding:6px 9px}#reader audio{width:65%}.meh img{min-height:108px;object-fit:cover;object-position:40%}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
