@@ -9,11 +9,7 @@ function shortcuts(){
  for(const bar of document.querySelectorAll('.shortcuts')){
   bar.replaceChildren()
   function add(text,fn){const el=document.createElement('button');el.textContent=text;el.onclick=fn;bar.append(el);return el}
-  if(bar.id==='front'){
-   add(tr('কুরআন পড়ুন','Read Quran'),()=>navigateTab('quran')).className='primary'
-   add(tr('নামাজের সময়','Prayer times'),()=>navigateTab('namaz'))
-   add(tr('তাসবিহ','Tasbih'),()=>navigateTab('tools'))
-  }else{
+  {
    for(const n of [1,18,36,55,67])add(tr(bnNames[n-1],state.surahs[n-1]?.englishName||'#'+n),()=>readChapter(n))
   }
   const resume=localStorage.getItem('bd.last')
@@ -21,7 +17,7 @@ function shortcuts(){
   if(resume)add(tr('শেষ পাঠ ','Resume ')+resume,()=>jump(resume))
   if(marks.size){
    const menu=document.createElement('select')
-   menu.add(new Option(tr('বুকমার্ক','Bookmarks')+' · '+marks.size,''))
+   menu.setAttribute('aria-label','Bookmarks');menu.add(new Option(tr('বুকমার্ক','Bookmarks')+' · '+marks.size,''))
    for(const key of marks)menu.add(new Option(key+' '+tr(bnNames[key.split(':')[0]-1],''),key))
    menu.onchange=()=>{if(menu.value)jump(menu.value);menu.selectedIndex=0}
    bar.append(menu)
@@ -38,7 +34,7 @@ async function loadQuran(){
  try{
   const data=await getData('surah')
   if(data.length!==114)throw Error()
-  state.surahs=data
+  state.surahs=data;if(dialog.open&&state.lang==='en')byId('chapterTitle').textContent=data[chapter-1].englishName
   renderSurahList(byId('quran-search').value)
   shortcuts()
  }catch{
@@ -87,7 +83,7 @@ list.addEventListener('scroll',()=>{
  if(!manual||!rows.length||!dialog.open)return
  const bounds=list.getBoundingClientRect()
  const first=document.elementFromPoint(bounds.left+bounds.width/2,bounds.top+28)?.closest('article')
- if(first&&+first.dataset.i!==current)savePosition(+first.dataset.i)
+ if(first&&+first.dataset.i!==current){list.querySelector('.active')?.classList.remove('active');first.classList.add('active');savePosition(+first.dataset.i)}
 },{passive:true})
 let playing=-1
 function reciteVerse(i){
@@ -98,7 +94,7 @@ function reciteVerse(i){
  sound.playbackRate=+byId('pace').value
  sound.play().catch(e=>{if(e.name!=='AbortError')byId('progressRead').textContent=tr('অডিও পাওয়া যায়নি','Audio unavailable')})
 }
-sound.onended=()=>{if(rows[playing+1])reciteVerse(playing+1)}
+sound.onended=()=>{if(dialog.open&&rows[playing+1])reciteVerse(playing+1)}
 dialog.onclose=()=>{history.replaceState(null,'','quran.html');version++;sound.pause();shortcuts()}
 function paint(){
 
@@ -117,9 +113,9 @@ function paint(){
   const star=action(tr('☆ রাখুন','☆ Save'),()=>{
    if(marks.has(key))marks.delete(key);else marks.add(key)
    localStorage.setItem('bd.marks',JSON.stringify([...marks]))
-   star.setAttribute('aria-pressed',marks.has(key))
+   star.setAttribute('aria-pressed',marks.has(key));star.textContent=marks.has(key)?tr('★ রাখা আছে','★ Saved'):tr('☆ রাখুন','☆ Save')
   })
-  star.setAttribute('aria-pressed',marks.has(key))
+  star.setAttribute('aria-pressed',marks.has(key));star.textContent=marks.has(key)?tr('★ রাখা আছে','★ Saved'):tr('☆ রাখুন','☆ Save')
   const copy=action(tr('কপি','Copy'),async()=>{
    try{await navigator.clipboard.writeText([key,...Array.from(article.querySelectorAll('p'),p=>p.textContent)].join('\n'));copy.textContent='✓'}catch{copy.textContent=tr('কপি হয়নি','Copy failed')}
   })
@@ -134,6 +130,7 @@ function paint(){
 }
 async function readChapter(n,verse=1){
  if(!Number.isInteger(n)||n<1||n>114)return
+ if(!Number.isInteger(verse)||verse<1)verse=1
  const request=++version
  sound.pause();sound.removeAttribute('src');sound.load();playing=-1
  state.audio.pause()
@@ -142,7 +139,7 @@ async function readChapter(n,verse=1){
  list.textContent=tr('আয়াত লোড হচ্ছে…','Loading verses…')
  byId('progressRead').textContent='#'+n
  byId('jumpVerse').replaceChildren()
- byId('verseSearch').value=''
+ byId('verseSearch').value='';byId('hits').replaceChildren(new Option(tr('ফলাফল','Matches'),''))
  byId('chapterTitle').textContent=tr(bnNames[n-1],state.surahs[n-1]?.englishName||'Surah '+n)
  byId('prevChapter').disabled=n===1;byId('nextChapter').disabled=n===114
  try{
@@ -164,10 +161,20 @@ async function readChapter(n,verse=1){
   list.firstChild.onclick=()=>readChapter(n,verse)
  }
 }
+const fontControl=byId('fontControl')
+fontControl.value=localStorage.getItem('bd.font')||32
+function setFont(){
+ list.style.setProperty('--size',fontControl.value+'px')
+ localStorage.setItem('bd.font',fontControl.value)
+ if(rows[current])focusVerse(current)
+}
+fontControl.oninput=setFont
+setFont()
 byId('edition').value=localStorage.getItem('bd.edition')||state.lang
 byId('edition').onchange=e=>{localStorage.setItem('bd.edition',e.target.value);if(rows.length){paint();focusVerse(current)}}
 byId('verseSearch').oninput=e=>{
  const term=norm(e.target.value)
+ if(!term){byId('hits').replaceChildren(new Option(tr('ফলাফল','Matches'),''));return}
  const matches=rows.map((r,i)=>[r.ar,r.bn,r.en].some(s=>norm(s).includes(term))?i:-1).filter(i=>i>=0)
  byId('hits').replaceChildren(new Option(matches.length+tr(' ফলাফল',' matches'),''))
  for(const i of matches)byId('hits').add(new Option(chapter+':'+(i+1),i+1))

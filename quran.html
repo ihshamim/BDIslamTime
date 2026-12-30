@@ -62,13 +62,13 @@ document.documentElement.classList.toggle('dark',localStorage.app_theme==='dark'
         }
     </script>
 
-<link rel="stylesheet" href="reader.css?v=2"><link rel="stylesheet" href="design.css?v=6275cb9f"></head>
+<link rel="stylesheet" href="reader.css?v=a155f845d"><link rel="stylesheet" href="design.css?v=f5279cf5b"></head>
 <body data-page="quran"><header><div class="frame top"><a href="index.html" class="brand"><i aria-hidden="true" class="ph ph-mosque"></i>BD Islam Time</a><nav><a href="index.html"><i aria-hidden="true" class="ph ph-house"></i><span data-en="Home">হোম</span></a><a href="prayer.html"><i aria-hidden="true" class="ph ph-mosque"></i><span data-en="Prayer times">নামাজের সময়</span></a><a href="quran.html" aria-current="page"><i aria-hidden="true" class="ph ph-book-open-text"></i><span data-en="Quran">আল-কুরআন</span></a><a href="fasting.html"><i aria-hidden="true" class="ph ph-moon-stars"></i><span data-en="Fasting">রোজা</span></a><a href="hadith.html"><i aria-hidden="true" class="ph ph-books"></i><span data-en="Hadith">হাদিস</span></a></nav>
  <div class="actions"><button onclick="toggleLang()" id="locale">EN</button><button aria-label="Theme" title="Theme" onclick="toggleTheme()"><i aria-hidden="true" class="ph ph-moon-stars"></i></button><button aria-label="Daily overview" title="Daily overview" onclick="showNotificationPanel()"><i aria-hidden="true" class="ph ph-bell"></i></button><button aria-label="Menu" title="Menu" onclick="openBox('menu')"><i aria-hidden="true" class="ph ph-squares-four"></i></button></div></div></header>
  <main class="frame">
  <div class="context"><button onclick="openBox('prefs')"><i aria-hidden="true" class="ph ph-map-pin"></i><span id="header-location-display"></span><i aria-hidden="true" class="ph ph-caret-down"></i></button>
  <button onclick="openBox('prefs')"><i aria-hidden="true" class="ph ph-calendar-blank"></i><span id="header-date-display"></span></button></div>
- <button hidden id="retry" onclick="updateAll()"><span data-en="Could not load times. Retry">সময়সূচি পাওয়া যায়নি। আবার চেষ্টা করুন</span></button><h1 class="title"><i aria-hidden="true" class="ph ph-book-open-text"></i><span data-en="Quran">আল-কুরআন</span></h1>            <div id="content-quran" class="animate-in fade-in duration-500 space-y-6 md:space-y-10">
+ <button id="returnToday" hidden onclick="handleDateChange(today())"><span data-en="Back to today">আজকের তারিখে ফিরুন</span></button><button hidden id="retry" onclick="updateAll()"><span data-en="Could not load times. Retry">সময়সূচি পাওয়া যায়নি। আবার চেষ্টা করুন</span></button><h1 class="title"><i aria-hidden="true" class="ph ph-book-open-text"></i><span data-en="Quran">আল-কুরআন</span></h1>            <div id="content-quran" class="animate-in fade-in duration-500 space-y-6 md:space-y-10">
 <nav class="meh ribbon shortcuts"></nav>
 <details class="report"><summary><span data-en="Verse of the day">আজকের আয়াত</span></summary>                <!-- Daily Ayah Section -->
                 <section class="glass-morphism rounded-[1.5rem] md:rounded-5xl p-6 md:p-10 border-l-4 md:border-l-8 border-emerald-500 relative group overflow-hidden premium-shadow max-w-4xl mx-auto">
@@ -92,7 +92,7 @@ document.documentElement.classList.toggle('dark',localStorage.app_theme==='dark'
                 <div>
                     <div class="max-w-lg mx-auto relative group mb-6 md:mb-8">
                         <i class="ph ph-magnifying-glass absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-emerald-500 text-lg md:text-xl transition-colors"></i>
-                        <input type="text" id="quran-search" placeholder="Search Surah..." oninput="filterQuran(this.value)"
+                        <input type="text" id="quran-search" aria-label="Search surahs" placeholder="Search Surah..." oninput="filterQuran(this.value)"
                             class="w-full h-12 md:h-16 pl-12 pr-6 glass-morphism rounded-full outline-none focus:border-emerald-500 transition-all font-bold text-sm md:text-base bg-white/50 dark:bg-slate-900/50 placeholder-slate-400 shadow-sm tracking-normal">
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6" id="surah-grid"></div>
@@ -101,25 +101,25 @@ document.documentElement.classList.toggle('dark',localStorage.app_theme==='dark'
 </main><footer class="frame"><a href="index.html">BD Islam Time</a><a href="https://github.com/ihshamim/BD-Islam-Time">IH Shamim ↗</a></footer><nav class="dock"><a href="index.html"><i aria-hidden="true" class="ph ph-house"></i><span data-en="Home">হোম</span></a><a href="prayer.html"><i aria-hidden="true" class="ph ph-mosque"></i><span data-en="Prayer times">নামাজের সময়</span></a><a href="quran.html" aria-current="page"><i aria-hidden="true" class="ph ph-book-open-text"></i><span data-en="Quran">আল-কুরআন</span></a><a href="tasbih.html"><i aria-hidden="true" class="ph ph-circles-three"></i><span data-en="Tasbih">তাসবিহ</span></a><button onclick="openBox('menu')"><i aria-hidden="true" class="ph ph-squares-four"></i><span data-en="Menu">মেনু</span></button></nav><dialog id="menu" class="panel" aria-labelledby="menu-head"><div class="cap"><h2 id="menu-head"><span data-en="All services">সকল সেবা</span></h2><button aria-label="Close" title="Close" onclick="this.closest('dialog').close()"><i aria-hidden="true" class="ph ph-x"></i></button></div><nav class="menu"><a href="index.html"><i aria-hidden="true" class="ph ph-house"></i><span data-en="Home">হোম</span></a><a href="prayer.html"><i aria-hidden="true" class="ph ph-mosque"></i><span data-en="Prayer times">নামাজের সময়</span></a><a href="quran.html" aria-current="page"><i aria-hidden="true" class="ph ph-book-open-text"></i><span data-en="Quran">আল-কুরআন</span></a><a href="fasting.html"><i aria-hidden="true" class="ph ph-moon-stars"></i><span data-en="Fasting">রোজা</span></a><a href="hadith.html"><i aria-hidden="true" class="ph ph-books"></i><span data-en="Hadith">হাদিস</span></a><a href="tasbih.html"><i aria-hidden="true" class="ph ph-circles-three"></i><span data-en="Tasbih">তাসবিহ</span></a><a href="calendar.html"><i aria-hidden="true" class="ph ph-calendar-blank"></i><span data-en="Islamic calendar">ইসলামিক ক্যালেন্ডার</span></a><a href="names.html"><i aria-hidden="true" class="ph ph-star-four"></i><span data-en="99 names">আল্লাহর ৯৯ নাম</span></a><button onclick="openBox('prefs')"><i aria-hidden="true" class="ph ph-sliders"></i><span data-en="Settings">সেটিংস</span></button></nav></dialog><dialog id="prefs" class="panel" aria-labelledby="prefs-head"><div class="cap"><h2 id="prefs-head"><span data-en="Location and time">স্থান ও সময়</span></h2><button aria-label="Close" title="Close" onclick="this.closest('dialog').close()"><i aria-hidden="true" class="ph ph-x"></i></button></div>
 <form onsubmit="event.preventDefault();handleSearch('loc-search-menu')"><label><span data-en="City or area">শহর বা এলাকা</span><span class="field"><input id="loc-search-menu" required><button aria-label="Search" title="Search" onclick=""><i aria-hidden="true" class="ph ph-magnifying-glass"></i></button></span></label></form>
 <button class="gps" onclick="detectLocation()"><i aria-hidden="true" class="ph ph-crosshair"></i><span data-en="Use my location">আমার অবস্থান ব্যবহার করুন</span></button>
-<label><span data-en="Date">তারিখ</span><input id="date-picker-menu" type="date" onchange="if(value)handleDateChange(value)"></label>
+<label><span data-en="Date">তারিখ</span><input id="date-picker-menu" required type="date" onchange="if(value)handleDateChange(value);else value=state.selectedDate"></label>
 <label><span data-en="Calculation method">হিসাবের পদ্ধতি</span><select id="method"><option value="2">ISNA</option><option value="1">Karachi</option><option value="3">Muslim World League</option></select></label>
 <label><span data-en="Asr">আসরের সময়</span><select id="school"><option value="0">Standard</option><option value="1">Hanafi</option></select></label>
 <p><span data-en="Check times with your local mosque.">সময় স্থানীয় মসজিদের সূচির সঙ্গে মিলিয়ে নিন।</span></p>
 <button class="solid" onclick="this.closest('dialog').close()"><span data-en="Done">সম্পন্ন</span></button></dialog><dialog id="alerts" class="panel" aria-labelledby="alerts-head"><div class="cap"><h2 id="alerts-head"><span data-en="Daily overview">দিনের তথ্য</span></h2><button aria-label="Close" title="Close" onclick="this.closest('dialog').close()"><i aria-hidden="true" class="ph ph-x"></i></button></div><div id="notification-content" class="grid gap-4"></div></dialog>    <div role="status" id="toast" class="fixed bottom-[7rem] md:bottom-12 left-1/2 -translate-x-1/2 glass-morphism px-6 py-3 md:px-8 md:py-4 rounded-full md:rounded-2xl text-[11px] md:text-sm font-black uppercase tracking-normal shadow-2xl opacity-0 translate-y-10 transition-all z-[300] pointer-events-none border border-emerald-500/30 bg-white/95 dark:bg-slate-900/95 text-center w-max max-w-[90vw]">
         <span class="text-emerald-600 dark:text-emerald-400">Action Successful</span>
     </div>
-<script src="app.js?v=8ee5f6c4"></script><dialog id="reader" aria-labelledby="chapterTitle">
+<script src="app.js?v=1f68ad0d1"></script><dialog id="reader" aria-labelledby="chapterTitle">
 <div class="ribbon" style="background:#064641;color:#ffe2aa">
 <button id="prevChapter" aria-label="Previous surah" onclick="readChapter(chapter-1)">‹</button>
 <strong id="chapterTitle"></strong>
 <button id="nextChapter" aria-label="Next surah" onclick="readChapter(chapter+1)">›</button>
 <select aria-label="Ayah" id="jumpVerse" onchange="focusVerse(this.value-1)"></select>
 <button aria-label="Close" onclick="dialog.close()">✕</button></div>
-<details><summary>অনুবাদ · অনুসন্ধান · Audio &amp; display</summary>
+<details><summary><span data-en="Translation · Search · Audio">অনুবাদ · অনুসন্ধান · অডিও</span></summary>
 <div class="ribbon">
 <select id="edition" aria-label="Translation"><option value="ar">العربية</option><option value="bn">বাংলা</option><option value="en">English</option><option value="both">বাংলা + English</option></select>
-<label>ع <input aria-label="Arabic font size" type="range" min="24" max="56" value="32" oninput="list.style.setProperty('--size',this.value+'px')"></label>
-<input id="verseSearch" placeholder="এই সূরায় খুঁজুন · Search"><select id="hits" aria-label="Results" onchange="if(this.value)focusVerse(this.value-1)"></select>
+<label>ع <input aria-label="Arabic font size" type="range" min="24" max="56" value="32" id="fontControl"></label>
+<input id="verseSearch" aria-label="Search in surah" placeholder="এই সূরায় খুঁজুন · Search"><select id="hits" aria-label="Results" onchange="if(this.value)focusVerse(this.value-1)"></select>
 <select id="voice" aria-label="Reciter" onchange="if(playing>=0)reciteVerse(playing)"><option value="ar.alafasy">Alafasy</option><option value="ar.abdulbasitmurattal">Abdul Basit</option></select>
 <select id="pace" aria-label="Speed" onchange="sound.playbackRate=+this.value"><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option></select>
 <label><input type="checkbox" onchange="sound.loop=this.checked"> ↻ Repeat</label>
@@ -128,5 +128,5 @@ document.documentElement.classList.toggle('dark',localStorage.app_theme==='dark'
 <div id="verses"></div>
 <div class="ribbon"><small id="progressRead"></small><audio id="recite" controls></audio></div>
 </dialog>
-<script src="reader.js?v=2afdf7aa"></script>
+<script src="reader.js?v=035214779"></script>
 </body></html>

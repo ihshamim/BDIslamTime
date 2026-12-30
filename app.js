@@ -1,10 +1,16 @@
+let zone=sessionStorage['bd.zone']||'Asia/Dhaka'
+function today(){return new Date().toLocaleDateString('sv-SE',{timeZone:zone})}
+function wallClock(){
+ const now=new Date()
+ return new Date(now.toLocaleDateString('sv-SE',{timeZone:zone})+'T'+now.toLocaleTimeString('en-GB',{timeZone:zone,hourCycle:'h23'}))
+}
         const state = {
             lang: localStorage.getItem('app_lang') || 'bn',
             theme: localStorage.getItem('app_theme') || 'light',
             lat: 23.8103, 
             lng: 90.4125,
             location: 'ঢাকা, বাংলাদেশ',
-            selectedDate: new Date().toLocaleDateString('sv-SE'),
+            selectedDate: today(),
             timings: null,
             hijriDate: null,
             nextPrayer: null,
@@ -125,7 +131,7 @@
         let lastTickSec = -1;
 
         function masterTimeLoop() {
-            const now = new Date();
+            const now = wallClock();
             const currentSec = now.getSeconds(); if(sessionStorage["bd.day"]!==now.toLocaleDateString("sv-SE")){location.reload();return}
             
             // Only update exactly when the second changes
@@ -135,7 +141,7 @@
                 syncCountdowns(now);
             }
             
-            setTimeout(masterTimeLoop,1000-now.getMilliseconds());
+            setTimeout(masterTimeLoop,1000-Date.now()%1000);
         }
 
         function syncClocks(now) {
@@ -174,7 +180,7 @@
         function syncCountdowns(now) {
             if(!state.timings) return;
             
-            if(state.selectedDate!==new Date().toLocaleDateString('sv-SE')){
+            if(state.selectedDate!==today()){
  for(const id of ['home-mini-timer','timer-display','sehri-countdown','iftar-countdown'])if(byId(id))byId(id).textContent='—'
  if(byId('home-mini-next-prayer'))byId('home-mini-next-prayer').textContent=tr('সময়সূচি','Schedule')
  if(byId('next-prayer-name'))byId('next-prayer-name').textContent=tr('সময়সূচি','Schedule')
@@ -182,6 +188,10 @@
  return
 }
 const next = findNextPrayer();
+ if(!next){
+  if(!state.pendingFajr)updateAll()
+  return
+ }
             if(state.nextPrayer?.name!==next.name)drawSchedule(next);
             
             // If the prayer changed, refresh UI blocks
@@ -216,7 +226,7 @@ const next = findNextPrayer();
             if(npTime) npTime.innerText = formatTimeDisplay(next.time);
 
             // Progress Bar Logic
-            const total = 4 * 3600000;
+            const total = Math.max(1000,next.date-next.start);
             const pct = Math.max(0, Math.min(100, (1 - (diff/total))*100));
             const pBar = document.getElementById('progress-bar');
             if(pBar) pBar.style.width = `${pct}%`;
@@ -224,8 +234,8 @@ const next = findNextPrayer();
             // Sehri & Iftar Update
             const [sh, sm] = state.timings.Fajr.split(':');
             const [ih, im] = state.timings.Maghrib.split(':');
-            const sDate = new Date(); sDate.setHours(sh, sm, 0);
-            const iDate = new Date(); iDate.setHours(ih, im, 0);
+            const sDate = new Date(now); sDate.setHours(sh, sm, 0);
+            const iDate = new Date(now); iDate.setHours(ih, im, 0);
             
             const updateC = (elId, target) => {
                 const el = document.getElementById(elId);
@@ -258,7 +268,7 @@ const next = findNextPrayer();
             
             const content = document.getElementById('notification-content');
             
-            const d = new Date(state.selectedDate);
+            const d = new Date(state.selectedDate+'T12:00:00');
             const dateStr = state.lang === 'bn' ? `${toBn(d.getDate())} ${d.toLocaleString('bn-BD', {month: 'long'})}, ${toBn(d.getFullYear())}` : d.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' });
             
             const h = state.hijriDate;
@@ -327,7 +337,7 @@ const next = findNextPrayer();
                 </div>
             `;
 
-            content.innerHTML = html;
+            content.innerHTML = html;if(state.selectedDate!==today()||!state.nextPrayer)content.firstElementChild.remove();
 openBox('alerts')
 }
         function updateUITexts() {
@@ -396,8 +406,14 @@ openBox('alerts')
         let timingRequest=0
 async function updateAll() {
  const token=++timingRequest
+ const selected=state.selectedDate
+ state.timings=state.nextPrayer=state.tomorrowFajr=null
+ state.pendingFajr=false
+ document.body.classList.add('timing-loading')
+ document.body.classList.toggle('historical',selected!==today())
+ if(byId('returnToday'))byId('returnToday').hidden=selected===today()
  sessionStorage.setItem('bd.place',JSON.stringify([state.lat,state.lng,state.location]))
- sessionStorage.setItem('bd.date',state.selectedDate);sessionStorage['bd.day']=new Date().toLocaleDateString('sv-SE')
+ sessionStorage.setItem('bd.date',state.selectedDate);sessionStorage['bd.day']=today()
  byId('retry').hidden=true
  updateHero()
  dailyPanel()
@@ -408,23 +424,49 @@ async function updateAll() {
             const url = `https://api.aladhan.com/v1/timings/${date}?latitude=${state.lat}&longitude=${state.lng}&method=${localStorage.getItem("bd.method")||2}&school=${localStorage.getItem("bd.school")||0}`;
             
             try {
-                const res = await fetch(url);
-                const data = await res.json();
+                const res=await fetch(url,{signal:AbortSignal.timeout(15000)})
+                const {data}=await res.json()
                 if(token!==timingRequest)return
- state.timings=data.data.timings
-
-                state.hijriDate = data.data.date.hijri;
-                
-                state.nextPrayer = findNextPrayer();drawSchedule(state.nextPrayer);
-
+                const wasToday=selected===today()
+                if(data.meta?.timezone){
+                 zone=data.meta.timezone
+                 sessionStorage['bd.zone']=zone
+                 sessionStorage['bd.day']=today()
+                 if(wasToday&&selected!==today()){handleDateChange(today());return}
+                }
+                state.timings=data.timings
+                state.hijriDate=data.date.hijri
+                state.nextPrayer=findNextPrayer()
+                if(!state.nextPrayer&&selected===today()){
+                 state.pendingFajr=true
+                 const tomorrow=new Date(selected+'T12:00:00')
+                 tomorrow.setDate(tomorrow.getDate()+1)
+                 const nextDate=tomorrow.toLocaleDateString('sv-SE').split('-').reverse().join('-')
+                 try{
+                  const result=await fetch(url.replace('/'+date+'?','/'+nextDate+'?'),{signal:AbortSignal.timeout(10000)})
+                  const nextData=await result.json()
+                  if(token!==timingRequest)return
+                  state.tomorrowFajr=nextData.data.timings.Fajr
+                  state.nextPrayer=findNextPrayer()
+                 }catch{
+                  if(token!==timingRequest)return
+                  byId('retry').hidden=false
+                  document.body.classList.add('historical')
+                  for(const id of ['home-mini-next-prayer','next-prayer-name'])if(byId(id))byId(id).textContent='—'
+                 }
+                }
+                document.body.classList.remove('timing-loading')
+                drawSchedule(state.nextPrayer)
+                const title=byId('next-prayer-label')||document.querySelector('[data-en="Next prayer"]')
+                if(title)title.textContent=state.nextPrayer?.tomorrow?tr('আগামীকাল','Tomorrow'):tr('পরবর্তী নামাজ','Next prayer')
                 renderPrayerGrid();
                 updateFastingInfo();
                 updateHero();
-                updateDatesDisplay(data.data.date);
+                updateDatesDisplay(data.date);
                 generateDailySummary(); 
                 
                 // Manual sync call to immediately reflect updates instead of waiting for timer tick
-                syncCountdowns(new Date());
+                syncCountdowns(wallClock());
 
  
             } catch(e) { console.error(e); if(token===timingRequest)byId('retry').hidden=false; }
@@ -478,7 +520,7 @@ async function loadEvents(){
    const small=document.createElement('small')
    small.textContent=tr(toBn(+h.day),+h.day)
    button.append(small)
-   button.title=hijri(day)
+   button.title=hijri(day);if(id===today())button.classList.add('today')
    if(h.holidays.length)button.classList.add('occasion')
    if(id===selected){
     button.setAttribute('aria-current','date')
@@ -527,7 +569,7 @@ async function loadEvents(){
                         <p class="text-[10px] md:text-xs text-slate-500 font-bold uppercase tracking-normal">${n.en.meaning}</p>
                     </div>
                 `).join('');
-                state.namesLoaded = true;
+                state.namesLoaded = true;filterNames(document.querySelector('.filterNames').value);
             } catch(e) {
                 grid.innerHTML = '<p class="text-red-500 col-span-full text-center font-bold tracking-normal">Failed to load 99 Names API.</p>';
             }
@@ -535,7 +577,7 @@ async function loadEvents(){
 
         function findNextPrayer() {
             if(!state.timings) return null;
-            const now = new Date();
+            const now = wallClock();
             const schedule = [
                 { name: 'Fajr', time: state.timings.Fajr },
                 { name: 'Dhuhr', time: state.timings.Dhuhr },
@@ -544,18 +586,21 @@ async function loadEvents(){
                 { name: 'Isha', time: state.timings.Isha }
             ];
 
-            for (let p of schedule) {
-                const [h, m] = p.time.split(':');
-                const pDate = new Date(); pDate.setHours(h, m, 0);
-                if (pDate > now) return { ...p, date: pDate };
+            let start = new Date(now);start.setHours(0,0,0,0)
+            for(const prayer of schedule){
+                const [h,m]=prayer.time.split(':')
+                const date=new Date(now);date.setHours(h,m,0,0)
+                if(date>now)return {...prayer,date,start}
+                start=date
             }
-            const [h, m] = schedule[0].time.split(':');
-            const pDate = new Date(); pDate.setDate(pDate.getDate()+1); pDate.setHours(h, m, 0);
-            return { ...schedule[0], date: pDate };
+            if(!state.tomorrowFajr)return null
+            const [h,m]=state.tomorrowFajr.split(':')
+            const date=new Date(now);date.setDate(date.getDate()+1);date.setHours(h,m,0,0)
+            return {name:'Fajr',time:state.tomorrowFajr,date,start,tomorrow:true}
         }
 
         function updateDatesDisplay(dateData) {
-            const d = new Date(state.selectedDate);
+            const d = new Date(state.selectedDate+'T12:00:00');
             
             const daysBn = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
             const monthsBn = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
@@ -604,7 +649,7 @@ async function loadEvents(){
             const icons = { Fajr: 'ph-fill ph-cloud-sun', Sunrise: 'ph-fill ph-sun-horizon', Dhuhr: 'ph-fill ph-sun', Asr: 'ph-fill ph-cloud-sun', Maghrib: 'ph-fill ph-moon-stars', Isha: 'ph-fill ph-moon' };
             
             const html = list.map(p => {
-                const isNext = state.selectedDate===new Date().toLocaleDateString("sv-SE")&&state.nextPrayer && state.nextPrayer.name === p;
+                const isNext = state.selectedDate===today()&&!state.nextPrayer?.tomorrow&&state.nextPrayer && state.nextPrayer.name === p;
                 const activeClasses = isNext ? 'border-emerald-500 bg-emerald-500/10 shadow-lg shadow-emerald-500/20 transform scale-105' : 'border-transparent bg-white/50 dark:bg-white/5 hover:border-emerald-500/30 hover:scale-105';
                 
                 return `
@@ -651,7 +696,7 @@ async function loadEvents(){
             if(locDisplay) locDisplay.querySelector('span').innerText = locText;
             
             const npLabel = document.getElementById('next-prayer-label');
-            if(npLabel) npLabel.innerText = dict[state.lang].next;
+            if(npLabel)npLabel.textContent=state.nextPrayer?.tomorrow?tr('আগামীকাল','Tomorrow'):dict[state.lang].next;
             
             const headerLocEl = document.getElementById('header-location-display');
             if(headerLocEl) headerLocEl.innerText = locText;
@@ -663,7 +708,7 @@ async function loadEvents(){
 
             const loc = escapePlace();
             const h = state.hijriDate;
-            const d = new Date(state.selectedDate);
+            const d = new Date(state.selectedDate+'T12:00:00');
             
             const daysBn = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
             const monthsBn = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
@@ -688,7 +733,7 @@ async function loadEvents(){
             const nextP = state.nextPrayer ? dict[state.lang][state.nextPrayer.name.toLowerCase()] : '--';
             const nextPTime = state.nextPrayer ? formatTimeDisplay(state.nextPrayer.time) : '--';
 
-            const now = new Date();
+            const now = wallClock();
             let hr = now.getHours(); let min = now.getMinutes(); let ampm = hr >= 12 ? 'PM' : 'AM';
             hr = hr % 12 || 12;
             const timeStr = state.lang === 'bn' ? toBn(`${String(hr).padStart(2,'0')}:${String(min).padStart(2,'0')} ${ampm}`) : `${String(hr).padStart(2,'0')}:${String(min).padStart(2,'0')} ${ampm}`;
@@ -900,7 +945,7 @@ async function loadEvents(){
 
         function copySummary() {
             const container = document.getElementById('summary-content');
-            if (!container) return;
+            if (!container||!container.dataset.raw)return;
             const text = container.getAttribute('data-raw');
             navigator.clipboard.writeText(text).then(() => {
                 showToast(state.lang === 'bn' ? "কপি করা হয়েছে" : "Copied to clipboard");
@@ -910,7 +955,7 @@ async function loadEvents(){
                     btnText.innerText = state.lang === 'bn' ? 'কপি হয়েছে' : 'Copied';
                     setTimeout(() => { btnText.innerText = original; }, 2000);
                 }
-            });
+            }).catch(()=>showToast(tr('কপি হয়নি','Could not copy')));
         }
 
         function countTasbih() {
@@ -953,7 +998,11 @@ async function loadEvents(){
                 if(bnEl) bnEl.innerText = state.lang === 'bn' ? data.data[1].text : data.data[2].text;
                 const ref = `${data.data[0].surah.englishName} - ${state.lang==='bn'?'আয়াত':'Ayah'} ${data.data[0].numberInSurah}`;
                 if(refEl) refEl.innerText = state.lang === 'bn' ? toBn(ref) : ref;
-            } catch(e) {}
+            } catch(e) {
+             byId('ayah-ar').textContent=''
+             byId('ayah-bn').textContent=tr('আয়াত লোড হয়নি','Could not load verse')
+             byId('ayah-ref').innerHTML='<button onclick="loadDailyAyah()">↻ '+tr('আবার চেষ্টা করুন','Retry')+'</button>'
+            }
         }
 
         async function loadHadith() {
@@ -962,6 +1011,7 @@ async function loadEvents(){
             const refEl = document.getElementById('hadith-ref');
             
             if(!arEl || !txtEl || !refEl) return;
+ const another=byId('another');if(another.disabled)return;another.disabled=true;
 
             arEl.innerText = '...';
             txtEl.innerText = state.lang === 'bn' ? 'হাদিস লোড করা হচ্ছে...' : 'Loading Hadith...';
@@ -975,7 +1025,7 @@ async function loadEvents(){
                     const book = state.lang === 'bn' ? 'ben-bukhari' : 'eng-bukhari';
                     const randomHadithNum = Math.floor(Math.random() * 7000) + 1;
                     
-                    const res = await fetch(`https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${book}/${randomHadithNum}.min.json`);
+                    const res = await fetch(`https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/${book}/${randomHadithNum}.min.json`,{signal:AbortSignal.timeout(11000)});
                     if (!res.ok) throw new Error("API Error");
                     const data = await res.json();
                     
@@ -984,7 +1034,7 @@ async function loadEvents(){
                         const selected = data.hadiths[0];
                         
                         try {
-                            const arRes = await fetch(`https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-bukhari/${randomHadithNum}.min.json`);
+                            const arRes = await fetch(`https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-bukhari/${randomHadithNum}.min.json`,{signal:AbortSignal.timeout(11000)});
                             if(arRes.ok) {
                                 const arData = await arRes.json();
                                 arEl.innerText = arData.hadiths[0].text;
@@ -1009,6 +1059,7 @@ async function loadEvents(){
                     }
                 }
             }
+           another.disabled=false
         }
 
         function toggleTheme() {
@@ -1019,7 +1070,10 @@ async function loadEvents(){
 
         function applyTheme(animate) {
             const html = document.documentElement;
-            const iconHome = document.getElementById('theme-icon-home');
+            const toggle=document.querySelector('[aria-label="Theme"]')
+ toggle.setAttribute('aria-pressed',state.theme==='dark')
+ toggle.querySelector('i').className=state.theme==='dark'?'ph ph-sun':'ph ph-moon-stars'
+ const iconHome = document.getElementById('theme-icon-home');
             const iconHomeGrid = document.getElementById('theme-icon-home-grid');
             const iconMenu = document.getElementById('theme-icon-menu');
             
@@ -1085,13 +1139,14 @@ async function loadEvents(){
             showToast(state.lang === 'bn' ? "তারিখ পরিবর্তন করা হয়েছে" : "Date Updated");
         }
 
-        function showToast(msg) {
+        let toastTask;function showToast(msg) {
+ clearTimeout(toastTask);
             const t = document.getElementById('toast');(document.querySelector('dialog[open]')||document.body).append(t);
             if(!t) return;
             t.querySelector('span').innerText = msg;
             t.style.opacity = '1';
             t.style.transform = 'translate(-50%, 0)'; 
-            setTimeout(() => { 
+            toastTask=setTimeout(() => { 
                 t.style.opacity = '0'; 
                 t.style.transform = 'translate(-50%, 10px)'; 
             }, 3000);
@@ -1108,14 +1163,22 @@ function escapePlace(){
 }
 function openBox(id){
  document.querySelector('dialog[open]')?.close()
- byId(id).showModal()
+ byId(id).showModal();byId(id).scrollTop=0
 }
 function toggleLang(){
  localStorage.app_lang=tr('en','bn')
  location.reload()
 }
 function filterNames(q){
- for(const card of byId('names-grid').children)card.hidden=!card.textContent.toLowerCase().includes(q.trim().toLowerCase())
+ const grid=byId('names-grid')
+ const normalize=v=>v.normalize('NFD').replace(/[\u064b-\u065f\u0670\s’-]/g,'').toLowerCase()
+ const needle=normalize(q)
+ let found=0
+ for(const card of grid.children){
+  card.hidden=!normalize(card.textContent).includes(needle)
+  if(!card.hidden)found++
+ }
+ byId('noNames').hidden=!!found||!state.namesLoaded
 }
 function drawSchedule(next){
  const schedule=byId('schedule')
@@ -1124,7 +1187,7 @@ function drawSchedule(next){
  for(const key of ['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha']){
   const a=document.createElement('a')
   a.href='prayer.html'
-  if(state.selectedDate===new Date().toLocaleDateString('sv-SE')&&key===next.name)a.className='upcoming'
+  if(state.selectedDate===today()&&!next?.tomorrow&&key===next?.name)a.className='upcoming'
   const time=document.createElement('b')
   time.textContent=formatTimeDisplay(state.timings[key])
   a.append(dict[state.lang][key.toLowerCase()],time)
@@ -1173,11 +1236,11 @@ function dailyPanel(){
  byId('dailyTitle').textContent=tr('কিবলা ','Qibla ')+bearing.toFixed(1)+tr('° উত্তর থেকে ঘড়ির দিকে','° clockwise from true north')
  const daily=byId('daily')
  daily.replaceChildren()
- const key='bd.day.'+new Date().toLocaleDateString('sv-SE')
+ const key='bd.day.'+today()
  let mask=Number(localStorage.getItem(key))
  tr(['ফজর','যোহর','আসর','মাগরিব','ইশা'],['Fajr','Dhuhr','Asr','Maghrib','Isha']).forEach((name,i)=>{
   const btn=document.createElement('button')
-  const paint=()=>{byId('total').textContent=mask.toString(2).split('1').length-1+' / 5';btn.textContent=(mask&(1<<i)?'✓ ':'○ ')+name;btn.setAttribute('aria-pressed',!!(mask&(1<<i)))}
+  const paint=()=>{byId('total').textContent=mask.toString(2).split('1').length-1+' / 5';btn.textContent=name;btn.setAttribute('aria-pressed',!!(mask&(1<<i)))}
   btn.onclick=()=>{mask^=1<<i;localStorage.setItem(key,mask);paint()}
   paint();daily.append(btn)
  })
